@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kalkulator Diskon Senorita</title>
+<meta name="claude:search" content="Aplikasi kasir sederhana untuk tempat makan Senorita di Salatiga. Kasir memilih menu, aplikasi menghitung diskon dari nominal pesanan dan jenis pelanggan, lalu mengurangi stok makanan. Ada halaman stok untuk tambah menu dan isi ulang. Tema pink lembut, mirip kalkulator diskon atau point of sale kafe.">
+<style>
+:root{--bg:#fff0f5;--card:#fff;--ink:#4a1d33;--mute:#9a6b80;--pink:#e0457b;--pink2:#ff8fb3;--soft:#ffd9e6;--line:#f7c3d6;--ok:#2f8f5b;--warn:#c2410c;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#2a1220;--card:#3a1a2c;--ink:#ffe4ee;--mute:#d9a2b9;--pink:#ff6fa0;--pink2:#c2467a;--soft:#52243b;--line:#6b2f4d;--ok:#6fdc9e;--warn:#ffa56b;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#2a1220;--card:#3a1a2c;--ink:#ffe4ee;--mute:#d9a2b9;--pink:#ff6fa0;--pink2:#c2467a;--soft:#52243b;--line:#6b2f4d;--ok:#6fdc9e;--warn:#ffa56b;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Nunito","Trebuchet MS",system-ui,sans-serif}
+h1,h2,h3{font-family:"Fredoka","Trebuchet MS",system-ui,sans-serif;margin:0}
+header{background:linear-gradient(135deg,var(--pink),var(--pink2));color:#fff;padding:22px 16px 18px}
+header h1{font-size:1.6rem}header p{margin:2px 0 0;opacity:.92;font-size:.92rem}
+.wrap{max-width:980px;margin:0 auto}
+nav{display:flex;gap:8px;padding:12px 16px 0;max-width:980px;margin:0 auto}
+nav button{flex:1;padding:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;font:inherit;font-weight:700;cursor:pointer}
+nav button.on{background:var(--pink);border-color:var(--pink);color:#fff}
+main{max-width:980px;margin:0 auto;padding:14px 16px 40px}
+.grid{display:grid;grid-template-columns:1.3fr 1fr;gap:14px}
+@media(max-width:760px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:16px}
+.card h2{font-size:1.15rem;margin-bottom:10px}
+label{display:block;font-weight:700;font-size:.88rem;margin:10px 0 4px}
+input,select{width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit}
+input:focus,select:focus,button:focus-visible{outline:3px solid var(--pink2);outline-offset:1px}
+.item{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px dashed var(--line)}
+.item:last-child{border-bottom:0}
+.item .nm{flex:1;min-width:0}.item .nm b{display:block}
+.item small{color:var(--mute)}
+.q{display:flex;align-items:center;gap:6px}
+.q button,.mini{width:34px;height:34px;border-radius:50%;border:0;background:var(--soft);color:var(--pink);font-size:1.2rem;font-weight:800;cursor:pointer}
+.q button:disabled{opacity:.35;cursor:not-allowed}
+.q span{min-width:22px;text-align:center;font-weight:800}
+.tag{display:inline-block;padding:1px 9px;border-radius:99px;font-size:.75rem;font-weight:800;background:var(--soft);color:var(--ok);margin-left:6px}
+.tag.low{color:var(--warn)}.tag.out{background:var(--warn);color:#fff}
+.btn{width:100%;margin-top:14px;padding:13px;border:0;border-radius:14px;background:var(--pink);color:#fff;font:inherit;font-weight:800;font-size:1rem;cursor:pointer}
+.btn.alt{background:var(--soft);color:var(--pink);margin-top:8px}
+.row{display:flex;justify-content:space-between;gap:10px;padding:4px 0}
+.row.big{font-size:1.25rem;font-weight:800;color:var(--pink);border-top:2px solid var(--line);margin-top:6px;padding-top:10px}
+.msg{margin-top:12px;padding:10px 12px;border-radius:12px;background:var(--soft);font-weight:700}
+.msg.err{background:var(--warn);color:#fff}
+.struk{font-family:"Courier New",monospace;font-size:.88rem;white-space:pre-wrap;background:var(--bg);border:1.5px dashed var(--pink2);border-radius:12px;padding:12px;margin-top:12px}
+.hidden{display:none}
+.add{display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px}
+@media(max-width:520px){.add{grid-template-columns:1fr}}
+.stk{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.stk button{height:34px;padding:0 10px;border:0;border-radius:10px;background:var(--soft);color:var(--pink);font-weight:800;cursor:pointer}
+.stk .del{background:transparent;color:var(--mute);font-weight:600}
+.rules{font-size:.85rem;color:var(--mute);margin-top:10px}
+</style>
+</head>
+<body>
+<header><div class="wrap"><h1>Kalkulator Diskon Senorita</h1><p>Tempat makan Senorita, Jl. Blotongan, Salatiga</p></div></header>
+<nav>
+<button id="t1" class="on" onclick="tab(1)">Kasir</button>
+<button id="t2" onclick="tab(2)">Stok makanan</button>
+</nav>
+<main>
+<section id="p1" class="grid">
+<div class="card">
+<h2>Pilih pesanan</h2>
+<div id="menu"></div>
+</div>
+<div class="card">
+<h2>Data pelanggan</h2>
+<label for="nama">Nama pelanggan</label>
+<input id="nama" placeholder="Contoh: Lee Jeno" autocomplete="off">
+<label for="jenis">Jenis pelanggan</label>
+<select id="jenis"><option>Umum</option><option>Mahasiswa</option><option>Member</option></select>
+<div style="margin-top:14px">
+<div class="row"><span>Total pesanan</span><b id="sub">Rp0</b></div>
+<div class="row"><span>Diskon pesanan</span><b id="dp">0%</b></div>
+<div class="row"><span>Diskon pelanggan</span><b id="dc">0%</b></div>
+<div class="row"><span>Potongan</span><b id="pot">Rp0</b></div>
+<div class="row big"><span>Total bayar</span><span id="bayar">Rp0</span></div>
+</div>
+<button class="btn" onclick="bayar()">Bayar dan kurangi stok</button>
+<button class="btn alt" onclick="resetCart()">Kosongkan pesanan</button>
+<div id="msg" class="msg hidden"></div>
+<div id="struk" class="struk hidden"></div>
+<p class="rules">Diskon pesanan: min. Rp50.000 = 5%, Rp100.000 = 10%, Rp200.000 = 15%. Diskon tambahan: Mahasiswa 5%, Member 3%. Aturan ini contoh untuk tugas, bukan kebijakan resmi Senorita.</p>
+</div>
+</section>
+
+<section id="p2" class="hidden">
+<div class="card">
+<h2>Tambah menu baru</h2>
+<div class="add">
+<div><label for="an">Nama menu</label><input id="an" placeholder="Contoh: Bakso"></div>
+<div><label for="ah">Harga (Rp)</label><input id="ah" type="number" min="1" inputmode="numeric"></div>
+<div><label for="as">Stok awal</label><input id="as" type="number" min="0" inputmode="numeric"></div>
+</div>
+<button class="btn" onclick="tambah()">Simpan menu</button>
+<div id="msg2" class="msg hidden"></div>
+</div>
+<div class="card" style="margin-top:14px">
+<h2>Stok saat ini</h2>
+<div id="stok"></div>
+<button class="btn alt" onclick="resetData()">Kembalikan stok awal</button>
+</div>
+</section>
+</main>
+<script>
+var KEY='senorita-stok-v1';
+var DEF=[{id:1,n:'Nasi Goreng',p:18000,s:20},{id:2,n:'Ayam Geprek',p:20000,s:15},{id:3,n:'Mie Ayam',p:15000,s:18},{id:4,n:'Soto Ayam',p:17000,s:12},{id:5,n:'Pisang Goreng',p:10000,s:10},{id:6,n:'Es Teh',p:5000,s:30},{id:7,n:'Es Jeruk',p:7000,s:25},{id:8,n:'Kopi Susu',p:12000,s:20}];
+var items=load(),cart={};
+function load(){try{var r=localStorage.getItem(KEY);if(r){var a=JSON.parse(r);if(Array.isArray(a)&&a.length)return a}}catch(e){}return JSON.parse(JSON.stringify(DEF))}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(items))}catch(e){}}
+function rp(n){return 'Rp'+Math.round(n).toLocaleString('id-ID')}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function $(i){return document.getElementById(i)}
+function tab(n){$('p1').classList.toggle('hidden',n!==1);$('p2').classList.toggle('hidden',n!==2);$('t1').classList.toggle('on',n===1);$('t2').classList.toggle('on',n===2)}
+function tag(s){return s===0?'<span class="tag out">Habis</span>':s<=5?'<span class="tag low">Sisa '+s+'</span>':'<span class="tag">Stok '+s+'</span>'}
+function renderMenu(){
+ $('menu').innerHTML=items.map(function(it){var q=cart[it.id]||0;
+ return '<div class="item"><div class="nm"><b>'+esc(it.n)+'</b><small>'+rp(it.p)+'</small>'+tag(it.s)+'</div><div class="q"><button aria-label="Kurangi '+esc(it.n)+'" onclick="chg('+it.id+',-1)"'+(q?'':' disabled')+'>−</button><span>'+q+'</span><button aria-label="Tambah '+esc(it.n)+'" onclick="chg('+it.id+',1)"'+(q>=it.s?' disabled':'')+'>+</button></div></div>'}).join('');
+}
+function renderStok(){
+ $('stok').innerHTML=items.map(function(it){
+ return '<div class="item"><div class="nm"><b>'+esc(it.n)+'</b><small>'+rp(it.p)+'</small>'+tag(it.s)+'</div><div class="stk"><button onclick="stk('+it.id+',-1)">−1</button><button onclick="stk('+it.id+',1)">+1</button><button onclick="stk('+it.id+',10)">+10</button><button class="del" onclick="hapus('+it.id+')">Hapus</button></div></div>'}).join('')||'<p>Belum ada menu. Tambahkan menu di atas.</p>';
+}
+function chg(id,d){var it=items.find(function(x){return x.id===id});var q=(cart[id]||0)+d;if(q<0||q>it.s)return;if(q===0)delete cart[id];else cart[id]=q;hide();calc();renderMenu()}
+function total(){return items.reduce(function(t,it){return t+(cart[it.id]||0)*it.p},0)}
+function diskon(t){var a=t>=200000?15:t>=100000?10:t>=50000?5:0;var j=$('jenis').value;var b=j==='Mahasiswa'?5:j==='Member'?3:0;return {a:a,b:b}}
+function calc(){var t=total(),d=diskon(t),tp=d.a+d.b,pot=t*tp/100;
+ $('sub').textContent=rp(t);$('dp').textContent=d.a+'%';$('dc').textContent=d.b+'%';$('pot').textContent=rp(pot);$('bayar').textContent=rp(t-pot);return {t:t,d:d,tp:tp,pot:pot}}
+function hide(){$('msg').classList.add('hidden');$('struk').classList.add('hidden')}
+function show(m,err){var e=$('msg');e.textContent=m;e.className='msg'+(err?' err':'')}
+function bayar(){
+ var nama=$('nama').value.trim(),c=calc();$('struk').classList.add('hidden');
+ if(c.t<=0||!nama){show(c.t<=0?'Input tidak valid: pilih minimal satu menu.':'Input tidak valid: nama pelanggan belum diisi.',true);return}
+ for(var i=0;i<items.length;i++){var it=items[i],q=cart[it.id]||0;if(q>it.s){show('Stok '+it.n+' tidak cukup.',true);return}}
+ var lines=[];items.forEach(function(it){var q=cart[it.id]||0;if(q){it.s-=q;lines.push(q+' x '+it.n+' = '+rp(q*it.p))}});
+ save();
+ var s='SENORITA, Jl. Blotongan, Salatiga\n--------------------------\nPelanggan : '+nama+' ('+$('jenis').value+')\n'+lines.join('\n')+'\n--------------------------\nTotal diskon : '+c.tp+'%\nPotongan     : '+rp(c.pot)+'\nTotal bayar  : '+rp(c.t-c.pot);
+ cart={};$('struk').textContent=s;$('struk').className='struk';show('Pembayaran berhasil. Stok sudah diperbarui.');
+ renderMenu();renderStok();calc();
+}
+function resetCart(){cart={};hide();calc();renderMenu()}
+function m2(t,err){var e=$('msg2');e.textContent=t;e.className='msg'+(err?' err':'')}
+function tambah(){
+ var n=$('an').value.trim(),p=parseInt($('ah').value,10),s=parseInt($('as').value,10);
+ if(!n||!(p>0)||!(s>=0)){m2('Isi nama, harga lebih dari 0, dan stok 0 atau lebih.',true);return}
+ var id=items.reduce(function(m,x){return Math.max(m,x.id)},0)+1;items.push({id:id,n:n,p:p,s:s});save();
+ $('an').value='';$('ah').value='';$('as').value='';m2('Menu '+n+' ditambahkan.');renderStok();renderMenu()}
+function stk(id,d){var it=items.find(function(x){return x.id===id});it.s=Math.max(0,it.s+d);if((cart[id]||0)>it.s){if(it.s)cart[id]=it.s;else delete cart[id]}save();renderStok();renderMenu();calc()}
+function hapus(id){items=items.filter(function(x){return x.id!==id});delete cart[id];save();renderStok();renderMenu();calc()}
+function resetData(){items=JSON.parse(JSON.stringify(DEF));cart={};save();renderStok();renderMenu();calc();m2('Stok dikembalikan ke data awal.')}
+$('jenis').addEventListener('change',calc);
+renderMenu();renderStok();calc();
+</script>
+</body>
+</html>
